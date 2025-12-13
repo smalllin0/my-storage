@@ -1,0 +1,39 @@
+menu "my-storage"
+    
+    config MAX_STORAGE
+        int "The max items can storage."
+        range 32 32
+        default 32
+        help 
+            Config the max storage items. 配置最大支持的存储个数（注意NVS分区大小配置）
+    config BITMAP_KEY
+        string "The bitmap key suffix"
+        default "-bm"
+        help 
+            bitmap key suffix. 位图NVS存储键的后缀组成部分
+    config FIELD_COUNT_KEY
+        string "The struct field count key suffix"
+        default "-fc"
+        help 
+            field count key suffix. 结构体字段总数NVS存储键的后缀
+    config TOTAL_BYTES_KEY
+        string "The size of struct key suffix"
+        default "-tb"
+        help 
+            struct total bytes key suffix. 结构体总字节数NVS存储键的后缀
+    config FIELD_TYPE_KEY
+        string "The member of struct type key suffix"
+        default "-ft"
+        help 
+            struct member field type key suffix. 结构体成员类型NVS存储键的后缀组成        
+    config FIELD_BYTES_KEY
+        string "The member of struct bytes key suffix"
+        default "-fb"
+        help 
+            struct member field bytes key suffix. 结构体成员字节数NVS存储键的后缀组成  
+    config FIELD_OFFSET_KEY
+        string "The member of struct offset key suffix"
+        default "-fo"
+        help 
+            struct member field offset key suffix. 结构体成员偏移NVS存储键的后缀组成  
+endmenu
