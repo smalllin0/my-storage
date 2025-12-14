@@ -1,8 +1,8 @@
 name: "smallin/my-storage"
-version: 1.0.2
+version: 1.1.0
 description: "Storage component(NVS struct存储支持)"
 repository: "git@github.com:smalllin0/my-storage.git"
 license: Apache 2.0
 dependencies:
   idf: '>=5.4'
-  smallin/my-nvs: '^1.0.0'
+  smallin/my-nvs: '^1.1.0'
