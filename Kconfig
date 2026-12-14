@@ -1,39 +1,73 @@
 menu "my-storage"
-    
+
     config MAX_STORAGE
-        int "The max items can storage."
-        range 32 32
+        int "Max records per storage instance"
+        range 1 256
         default 32
-        help 
-            Config the max storage items. 配置最大支持的存储个数（注意NVS分区大小配置）
+        help
+            单个 MyStorage 实例可保存的最大记录数（默认 32）。
+
+            The bitmap is an array of uint32_t words: one bit per record.
+            The word count is ceil(MAX_STORAGE / 32). Each word occupies one
+            NVS key (see BITMAP_KEY).
+            位图是 uint32_t 数组，一位对应一条记录；占用 ceil(MAX_STORAGE/32)
+            个 word，每个 word 占用一个 NVS key（见 BITMAP_KEY）。
+
+            Each record occupies one NVS key per struct field. The total key
+            count is roughly ceil(N/32) + 3 + N_fields * (N + 1), so size the
+            NVS partition accordingly. Changing this value does NOT invalidate
+            existing records: words beyond the old layout are read as zero.
+            每条记录按结构字段数占用同等数量的 NVS key，总 key 数约为
+            ceil(N/32) + 3 + 字段数*(N+1)，请据此配置足够大的 NVS 分区。
+            修改本值不会让已有记录失效：新增的 word 按 0 处理。
+
     config BITMAP_KEY
-        string "The bitmap key suffix"
+        string "NVS key suffix prefix: bitmap words"
         default "-bm"
-        help 
-            bitmap key suffix. 位图NVS存储键的后缀组成部分
+        help
+            Word key = storage prefix + this suffix + word index (0-based).
+            word key = 存储前缀 + 本后缀 + word 序号（从 0 开始）；值类型 uint32_t。
+            For compatibility, when the word-0 key is missing the legacy key
+            (prefix + suffix, written by the old single-word implementation)
+            is read as word 0.
+            为兼容旧版本，若 word-0 的 key 不存在，会尝试用旧的单 word key
+            （前缀 + 本后缀）作为 word 0 读取。
+
     config FIELD_COUNT_KEY
-        string "The struct field count key suffix"
+        string "NVS key suffix: number of struct fields"
         default "-fc"
-        help 
-            field count key suffix. 结构体字段总数NVS存储键的后缀
+        help
+            格式化时写入；值类型为 uint16_t（FieldCount）。
+            与下面各字段 key 一起，在启动时校验 NVS 布局是否与当前 Item 结构一致；
+            不一致则自动重新格式化。
+
     config TOTAL_BYTES_KEY
-        string "The size of struct key suffix"
+        string "NVS key suffix: total struct size in bytes"
         default "-tb"
-        help 
-            struct total bytes key suffix. 结构体总字节数NVS存储键的后缀
+        help
+            格式化时写入；值类型为 int16_t（FieldSize）。
+            取值等于反射元信息推导出的 sizeof(Item)。
+
     config FIELD_TYPE_KEY
-        string "The member of struct type key suffix"
+        string "NVS key suffix prefix: field type"
         default "-ft"
-        help 
-            struct member field type key suffix. 结构体成员类型NVS存储键的后缀组成        
+        help
+            单字段 key = 存储前缀 + 本后缀 + 字段序号。
+            值类型为 uint8_t（FieldType 枚举）。
+
     config FIELD_BYTES_KEY
-        string "The member of struct bytes key suffix"
+        string "NVS key suffix prefix: field size"
         default "-fb"
-        help 
-            struct member field bytes key suffix. 结构体成员字节数NVS存储键的后缀组成  
+        help
+            单字段 key = 存储前缀 + 本后缀 + 字段序号。
+            值类型为 int16_t（FieldSize）。
+
     config FIELD_OFFSET_KEY
-        string "The member of struct offset key suffix"
+        string "NVS key suffix prefix: field offset"
         default "-fo"
-        help 
-            struct member field offset key suffix. 结构体成员偏移NVS存储键的后缀组成  
+        help
+            单字段 key = 存储前缀 + 本后缀 + 字段序号。
+            值类型为 size_t（uint32_t）；偏移由反射得到的字段指针计算，
+            不使用 offsetof()。
+
 endmenu
