@@ -2,7 +2,7 @@ name: "smallin/my-storage"
 version: 2.0.0
 description: "Storage component (NVS struct storage, metadata via espp/reflect_cpp)"
 repository: "git@github.com:smalllin0/my-storage.git"
-license: Apache 2.0
+license: "Apache-2.0"
 dependencies:
   idf: '>=5.2'
   smallin/my-nvs: '^1.1.0'
