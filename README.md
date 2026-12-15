@@ -138,5 +138,4 @@ storage.Commit();
 
 ## 版本
 
-- 2.1.0 — 位图改为数组，`CONFIG_MAX_STORAGE` 可配置（1–256，默认 32），源码按职责拆分到 `src/`。
-- 2.0.0 — 元数据由手写宏改为 reflect_cpp 反射自动生成。
+- 2.0.0 — 元数据由手写宏改为 reflect_cpp 反射自动生成；位图改为数组，`CONFIG_MAX_STORAGE` 可配置（1–256，默认 32），源码按职责拆分到 `src/`。
